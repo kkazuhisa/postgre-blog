@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { db } from "@/prisma/db";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
 
   const posts = await db.post.findMany({
     where: { published: true },

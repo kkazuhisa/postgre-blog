@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
 
 const notoSansJP = Noto_Sans_JP({
   subsets: ["latin"],

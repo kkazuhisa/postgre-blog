@@ -10,7 +10,7 @@ type Props = {
 };
 
 export function Breadcrumb({ items }: Props) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
   const allItems: BreadcrumbItem[] = [{ label: "ホーム", href: "/" }, ...items];
 
   const jsonLd = {

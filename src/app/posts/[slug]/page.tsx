@@ -82,7 +82,7 @@ export default async function PostDetailPage({ params }: Props) {
   const cleanHtml = sanitizeBlogHtml(post.content);
   const { htmlWithIds, toc } = extractTocAndAddIds(cleanHtml);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
   const postUrl = `${siteUrl}/posts/${post.slug}`;
 
   const jsonLd = {
