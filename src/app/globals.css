@@ -1,26 +1,301 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #e6eee8;
+  --foreground: #2c3a32;
+  --neu-bg: #e6eee8; /* ベース背景色（淡いセージグリーン） */
+  --neu-light: #f4f8f5; /* 左上の光（ハイライト） */
+  --neu-dark: #c5d1c8; /* 右下の影（少し濃いセージグリーン） */
+  --neu-accent: #4d7c63; /* アクセントカラー（深みのあるグリーン） */
+  --neu-accent-hover: #3d634f;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-noto-sans-jp), sans-serif;
+  --font-nunito: var(--font-nunito), sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
+  background-color: var(--neu-bg);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =========================================
+   淡い緑 × ニューモフィズム ベーススタイル
+   ========================================= */
+
+/* 浮き出しカード（記事カード・セクション枠・記事詳細枠） */
+.neu-card {
+  background-color: var(--neu-bg);
+  border-radius: 1rem;
+  box-shadow:
+    7px 7px 14px var(--neu-dark),
+    -7px -7px 14px var(--neu-light);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+/* 凹みボックス（検索・絞り込み枠・目次・タグバッジなど） */
+.neu-inset {
+  background-color: var(--neu-bg);
+  border-radius: 0.75rem;
+  box-shadow:
+    inset 4px 4px 8px var(--neu-dark),
+    inset -4px -4px 8px var(--neu-light);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+/* ニューモフィズム通常ボタン（押すと凹む演出付き） */
+.neu-btn {
+  background-color: var(--neu-bg);
+  color: #2c3a32;
+  border-radius: 9999px;
+  box-shadow:
+    4px 4px 8px var(--neu-dark),
+    -4px -4px 8px var(--neu-light);
+  transition: all 0.15s ease;
+}
+
+.neu-btn:hover {
+  box-shadow:
+    2px 2px 5px var(--neu-dark),
+    -2px -2px 5px var(--neu-light);
+}
+
+.neu-btn:active,
+.neu-btn-active {
+  box-shadow:
+    inset 3px 3px 6px var(--neu-dark),
+    inset -3px -3px 6px var(--neu-light);
+}
+
+/* アクセントカラーのボタン（メインCTA・選択中バッジ） */
+.neu-btn-accent {
+  background-color: var(--neu-accent);
+  color: #ffffff;
+  border-radius: 9999px;
+  box-shadow:
+    4px 4px 9px var(--neu-dark),
+    -4px -4px 9px var(--neu-light);
+  transition: all 0.15s ease;
+}
+
+.neu-btn-accent:hover {
+  background-color: var(--neu-accent-hover);
+}
+
+/* =========================================
+   Tiptap エディタ内スタイル（管理画面用）
+   ========================================= */
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  table-layout: fixed;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid #d1d5db;
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+  position: relative;
+}
+
+.ProseMirror th {
+  background-color: #f3f4f6;
+  font-weight: 700;
+  text-align: left;
+}
+
+.ProseMirror .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(59, 130, 246, 0.15);
+  pointer-events: none;
+}
+
+.ProseMirror .column-resize-handle {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  bottom: -2px;
+  width: 4px;
+  background-color: #3b82f6;
+  pointer-events: none;
+}
+
+.ProseMirror.resize-cursor {
+  cursor: col-resize;
+}
+
+.ProseMirror h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 0.25rem;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.ProseMirror h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  border-left: 4px solid #1f2937;
+  padding-left: 0.5rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.ProseMirror h4 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.75rem 0;
+}
+
+.ProseMirror blockquote {
+  border-left: 4px solid #4d7c63;
+  padding-left: 0.75rem;
+  color: #54695d;
+  margin: 1rem 0;
+}
+
+.ProseMirror pre {
+  background-color: #dce6df;
+  color: #233029;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-family: monospace;
+  margin: 1rem 0;
+}
+
+/* =========================================
+   公開記事（.prose）ディテール調整
+   ========================================= */
+.prose h2,
+.prose h3,
+.prose h4 {
+  scroll-margin-top: 5.5rem;
+}
+
+/* リスト（UL / OL）内の項目間マージンを狭くする（編集画面・公開画面共通） */
+.ProseMirror li,
+.prose li {
+  margin-top: 0.2rem;
+  margin-bottom: 0.2rem;
+}
+
+.ProseMirror li > p,
+.prose li > p {
+  margin-top: 0;
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.75rem 0;
+  box-shadow:
+    4px 4px 10px var(--neu-dark),
+    -4px -4px 10px var(--neu-light);
+}
+
+.prose th,
+.prose td {
+  border: 1px solid #c5d1c8;
+  padding: 0.75rem 1rem;
+  color: #2c3a32;
+}
+
+.prose th {
+  background-color: #dce6df;
+  font-weight: 700;
+}
+
+.prose td {
+  background-color: #ffffff;
+}
+
+.prose pre {
+  background-color: #dce6df;
+  color: #233029;
+  border-radius: 0.75rem;
+  padding: 1.1rem 1.25rem;
+  box-shadow:
+    inset 3px 3px 7px var(--neu-dark),
+    inset -3px -3px 7px var(--neu-light);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  overflow-x: auto;
+}
+
+.prose :not(pre) > code {
+  background-color: #dce6df;
+  color: #2f5742;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  font-size: 0.875em;
+  font-weight: 600;
+}
+
+/* 文字色付きのテキストを太字（strong）にしたときも指定色を維持する */
+.prose span[style*="color"] strong,
+.prose strong span[style*="color"],
+.ProseMirror span[style*="color"] strong,
+.ProseMirror strong span[style*="color"] {
+  color: inherit;
+}
+
+/* YouTube 動画埋め込み（編集画面・公開画面共通の16:9レスポンシブ化） */
+.ProseMirror div[data-youtube-video],
+.prose div[data-youtube-video] {
+  margin: 1.75rem 0;
+}
+
+.ProseMirror div[data-youtube-video] iframe,
+.prose div[data-youtube-video] iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  border: 0;
+}
+
+::selection {
+  background-color: #4d7c63;
+  color: #ffffff;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid #4d7c63;
+  outline-offset: 2px;
 }
