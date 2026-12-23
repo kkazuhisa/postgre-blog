@@ -1,8 +1,16 @@
-import DOMPurify from "isomorphic-dompurify";
+import sanitizeHtml from "sanitize-html";
 
 export function sanitizeBlogHtml(dirty: string): string {
-  return DOMPurify.sanitize(dirty, {
-    ADD_TAGS: ["iframe", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "colgroup", "col", "mark", "u", "s", "span"],
-    ADD_ATTR: ["style", "class", "target", "rel", "colspan", "rowspan", "data-color", "allow", "allowfullscreen", "frameborder", "scrolling", "data-youtube-video"],
+  return sanitizeHtml(dirty, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "iframe", "table", "thead", "tbody", "tfoot", "tr", "th", "td", "colgroup", "col", "mark", "u", "s", "span", "div", "h1", "h2", "h3", "h4"]),
+    allowedAttributes: {
+      "*": ["style", "class", "id", "data-color", "data-youtube-video"],
+      a: ["href", "name", "target", "rel"],
+      img: ["src", "srcset", "alt", "title", "width", "height", "loading"],
+      th: ["colspan", "rowspan", "style", "class"],
+      td: ["colspan", "rowspan", "style", "class"],
+      iframe: ["src", "width", "height", "allow", "allowfullscreen", "frameborder", "scrolling", "title"],
+    },
+    allowedIframeHostnames: ["https://youtube.com", "https://youtube-nocookie.com"],
   });
 }
