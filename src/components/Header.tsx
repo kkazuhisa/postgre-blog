@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { SITE_CONFIG } from "@/config/site";
 
 const navItems = [
   { href: "/", label: "ホーム" },
@@ -23,7 +24,7 @@ export function Header() {
     <header className="sticky top-0 z-20 bg-[#e6eee8]/95 shadow-[0_4px_12px_#cbd7ce] backdrop-blur-sm">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
         <Link href="/" onClick={() => setIsOpen(false)} className="font-nunito text-xl font-extrabold tracking-wide text-[#2c3a32] transition hover:text-[#4d7c63]">
-          PostgreSQL Blog
+          {SITE_CONFIG.name}
         </Link>
 
         {/* PC用ナビゲーション（md以上で表示） */}

@@ -3,6 +3,7 @@ import { Noto_Sans_JP, Nunito } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { SITE_CONFIG } from "@/config/site";
 
 const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
 
@@ -21,19 +22,19 @@ const nunito = Nunito({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "PostgreSQL Blog",
-    template: "%s | PostgreSQL Blog",
+    default: SITE_CONFIG.name,
+    template: `%s | ${SITE_CONFIG.name}`,
   },
   description: "日々の学びや開発メモを発信している個人技術ブログです。",
   openGraph: {
     type: "website",
     locale: "ja_JP",
-    url: siteUrl,
-    siteName: "PostgreSQL Blog",
-    title: "PostgreSQL Blog",
-    description: "日々の学びや開発メモを発信している個人技術ブログです。",
+    url: SITE_CONFIG.url,
+    siteName: SITE_CONFIG.name,
+    title: SITE_CONFIG.name,
+    description: SITE_CONFIG.description,
   },
   twitter: {
     card: "summary_large_image",
