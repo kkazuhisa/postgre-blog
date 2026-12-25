@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CoverImageField } from "@/components/admin/CoverImageField";
 import { TiptapEditor } from "@/components/admin/TiptapEditor";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 
@@ -48,7 +49,7 @@ export function PostForm({ action, initialData, idleText, pendingText }: Props) 
         <label htmlFor="coverImage" className="block text-sm font-medium text-gray-700">
           アイキャッチ画像URL（任意）
         </label>
-        <input id="coverImage" name="coverImage" type="url" placeholder="https://..." defaultValue={initialData?.coverImage ?? ""} className="mt-1 w-full rounded border bg-white px-3 py-2" />
+        <CoverImageField defaultValue={initialData?.coverImage} />
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
