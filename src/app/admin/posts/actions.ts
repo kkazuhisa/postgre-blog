@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import DOMPurify from "isomorphic-dompurify";
 import { createClient } from "@/utils/supabase/server";
+import { sanitizeBlogHtml } from "@/utils/sanitize";
 import { db } from "@/prisma/db";
 
 // 認証チェック用ヘルパー
@@ -14,14 +14,6 @@ async function requireUser() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   return user;
-}
-
-// HTMLサニタイズ用ヘルパー（iframe等の埋め込みも許可する場合の設定）
-function sanitizeHtml(dirty: string) {
-  return DOMPurify.sanitize(dirty, {
-    ADD_TAGS: ["iframe"],
-    ADD_ATTR: ["allow", "allowfullscreen", "frameborder", "scrolling", "target"],
-  });
 }
 
 // 1. 記事の新規作成
@@ -41,7 +33,7 @@ export async function createPost(formData: FormData) {
     .map((t) => t.trim())
     .filter(Boolean);
 
-  const content = sanitizeHtml(rawContent);
+  const content = sanitizeBlogHtml(rawContent);
 
   await db.post.create({
     data: {
@@ -78,7 +70,7 @@ export async function updatePost(id: string, formData: FormData) {
     .map((t) => t.trim())
     .filter(Boolean);
 
-  const content = sanitizeHtml(rawContent);
+  const content = sanitizeBlogHtml(rawContent);
 
   await db.post.update({
     where: { id },
