@@ -62,7 +62,7 @@ export default function HomePage() {
     <main className="mx-auto max-w-6xl px-4 py-12">
       {/* ヒーローセクション */}
       <section className="neu-card mb-14 p-10 text-center">
-        <h1 className="text-3xl font-bold tracking-wide text-[#2c3a32]">Next.js + PostgreSQL Blog</h1>
+        <h1 className="text-3xl font-bold tracking-wide text-[#2c3a32]">PostgreSQL Blog</h1>
         <p className="mt-3 text-[#54695d]">日々の学びや開発メモを発信しています。</p>
         <div className="mt-7 flex justify-center gap-4">
           <Link href="/posts" className="neu-btn-accent px-7 py-2.5 text-sm font-medium">

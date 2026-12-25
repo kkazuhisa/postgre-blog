@@ -23,16 +23,16 @@ const nunito = Nunito({
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Next.js + PostgreSQL Blog",
-    template: "%s | Next.js + PostgreSQL Blog",
+    default: "PostgreSQL Blog",
+    template: "%s | PostgreSQL Blog",
   },
   description: "日々の学びや開発メモを発信している個人技術ブログです。",
   openGraph: {
     type: "website",
     locale: "ja_JP",
     url: siteUrl,
-    siteName: "Next.js + PostgreSQL Blog",
-    title: "Next.js + PostgreSQL Blog",
+    siteName: "PostgreSQL Blog",
+    title: "PostgreSQL Blog",
     description: "日々の学びや開発メモを発信している個人技術ブログです。",
   },
   twitter: {

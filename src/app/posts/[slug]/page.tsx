@@ -99,12 +99,12 @@ export default async function PostDetailPage({ params }: Props) {
     },
     author: {
       "@type": "Person",
-      name: "My Tech Blog",
+      name: "PostgreSQL Blog",
       url: `${siteUrl}/about`,
     },
     publisher: {
       "@type": "Organization",
-      name: "My Tech Blog",
+      name: "PostgreSQL Blog",
     },
     ...(post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {}),
   };
