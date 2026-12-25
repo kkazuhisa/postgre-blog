@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { NewBadge } from "@/components/NewBadge";
+import { formatDate } from "@/utils/date";
 
 export type PostCardItem = {
   id: string;
@@ -32,7 +33,7 @@ export function PostCard({ post, headingTag: Heading = "h2" }: Props) {
 
         <div className="p-4">
           <div className="flex flex-wrap items-center gap-1.5">
-            <time className="font-nunito text-xs font-semibold text-[#697d71]">{new Date(post.createdAt).toLocaleDateString("ja-JP")}</time>
+            <time className="font-nunito text-xs font-semibold text-[#697d71]">{formatDate(post.createdAt)}</time>
             {post.category && <span className="neu-inset px-2 py-0.5 text-[11px] font-medium text-[#3b5245]">{post.category}</span>}
           </div>
 

@@ -1,40 +1,33 @@
 import type { MetadataRoute } from "next";
-import { db } from "@/prisma/db";
+import { getCachedSitemapPosts } from "@/utils/posts-cache";
+import { SITE_CONFIG } from "@/config/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
-
-  const posts = await db.post.findMany({
-    where: { published: true },
-    orderBy: { updatedAt: "desc" },
-    select: {
-      slug: true,
-      updatedAt: true,
-    },
-  });
+  const baseUrl = SITE_CONFIG.url.replace(/\/$/, "");
+  const posts = await getCachedSitemapPosts();
 
   const postEntries: MetadataRoute.Sitemap = posts.map((post) => ({
-    url: `${siteUrl}/posts/${post.slug}`,
-    lastModified: post.updatedAt,
+    url: `${baseUrl}/posts/${post.slug}`,
+    lastModified: new Date(post.updatedAt),
     changeFrequency: "weekly",
     priority: 0.8,
   }));
 
   return [
     {
-      url: siteUrl,
+      url: baseUrl,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
-      url: `${siteUrl}/posts`,
+      url: `${baseUrl}/posts`,
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
-      url: `${siteUrl}/about`,
+      url: `${baseUrl}/about`,
       lastModified: new Date(),
       changeFrequency: "monthly",
       priority: 0.5,

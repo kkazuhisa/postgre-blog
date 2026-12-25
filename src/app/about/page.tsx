@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { SITE_CONFIG } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "このサイトについて",
-  description: "このブログの目的や運営者についての紹介ページです。",
+  description: `${SITE_CONFIG.name} の目的や運営者についての紹介ページです。`,
 };
 
 export default function AboutPage() {
@@ -20,7 +21,7 @@ export default function AboutPage() {
 
         <section className="space-y-4 leading-relaxed text-[#3b4d43]">
           <h2 className="border-l-4 border-[#4d7c63] pl-3 text-xl font-bold text-[#2c3a32]">ブログの概要</h2>
-          <p>当サイト「PostgreSQL Blog」は、日々の開発で得た知見や技術メモ、学習の記録をまとめた個人ブログです。</p>
+          <p>当サイト「{SITE_CONFIG.name}」は、日々の開発で得た知見や技術メモ、学習の記録をまとめた個人ブログです。</p>
           <p>同じような課題に取り組んでいる方の参考になれば幸いです。</p>
         </section>
 

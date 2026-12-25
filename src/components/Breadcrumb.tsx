@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SITE_CONFIG } from "@/config/site";
 
 export type BreadcrumbItem = {
   label: string;
@@ -10,7 +11,7 @@ type Props = {
 };
 
 export function Breadcrumb({ items }: Props) {
-  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
+  const baseUrl = SITE_CONFIG.url.replace(/\/$/, "");
   const allItems: BreadcrumbItem[] = [{ label: "ホーム", href: "/" }, ...items];
 
   const jsonLd = {
@@ -20,7 +21,7 @@ export function Breadcrumb({ items }: Props) {
       "@type": "ListItem",
       position: index + 1,
       name: item.label,
-      ...(item.href ? { item: `${siteUrl}${item.href}` } : {}),
+      ...(item.href ? { item: `${baseUrl}${item.href}` } : {}),
     })),
   };
 

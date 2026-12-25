@@ -105,3 +105,19 @@ export const getCachedAdjacentPosts = unstable_cache(
   ["adjacent-posts"],
   { tags: ["posts"], revalidate: 3600 },
 );
+
+// 6. サイトマップ用：公開済み記事のスラッグと更新日時
+export const getCachedSitemapPosts = unstable_cache(
+  async () => {
+    return db.post.findMany({
+      where: { published: true },
+      orderBy: { updatedAt: "desc" },
+      select: {
+        slug: true,
+        updatedAt: true,
+      },
+    });
+  },
+  ["sitemap-posts"],
+  { tags: ["posts"], revalidate: 3600 },
+);

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { db } from "@/prisma/db";
-import { DeletePostButton } from "@/components/admin/DeletePostButton";
-import { deletePost } from "@/app/admin/posts/actions";
+import { AdminPostRow } from "@/components/admin/AdminPostRow";
 
 export default async function AdminDashboardPage() {
   const posts = await db.post.findMany({
@@ -10,59 +9,38 @@ export default async function AdminDashboardPage() {
       id: true,
       title: true,
       slug: true,
+      category: true,
       published: true,
       createdAt: true,
     },
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-800">記事管理一覧</h1>
+    <div className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mb-6 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-gray-900">記事管理</h1>
         <Link href="/admin/posts/new" className="rounded bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
-          新規記事を作成
+          + 新規作成
         </Link>
       </div>
+
       {posts.length === 0 ? (
-        <div className="rounded-lg border bg-white p-8 text-center text-gray-500">まだ記事がありません。「新規記事を作成」から最初の投稿を作成しましょう。</div>
+        <div className="rounded-lg border bg-white p-8 text-center text-gray-500">まだ記事がありません。「+ 新規作成」から最初の記事を投稿してください。</div>
       ) : (
-        <div className="overflow-hidden rounded-lg border bg-white shadow-sm">
+        <div className="overflow-x-auto rounded-lg border bg-white shadow-2xs">
           <table className="w-full text-left text-sm">
-            <thead className="border-b bg-gray-50 text-gray-600">
+            <thead className="border-b bg-gray-50 text-xs font-semibold text-gray-600">
               <tr>
-                <th className="px-4 py-3 font-medium">タイトル</th>
-                <th className="px-4 py-3 font-medium">ステータス</th>
-                <th className="px-4 py-3 font-medium">作成日</th>
-                <th className="px-4 py-3 text-right font-medium">操作</th>
+                <th className="px-4 py-3">タイトル / スラッグ</th>
+                <th className="px-4 py-3">ステータス</th>
+                <th className="px-4 py-3">作成日</th>
+                <th className="px-4 py-3 text-right">操作</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
-              {posts.map((post) => {
-                const deletePostWithId = deletePost.bind(null, post.id);
-
-                return (
-                  <tr key={post.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 font-medium text-gray-900">
-                      <Link href={`/admin/posts/${post.id}/edit`} className="hover:underline">
-                        {post.title}
-                      </Link>
-                      <div className="text-xs text-gray-400">/{post.slug}</div>
-                    </td>
-                    <td className="px-4 py-3">
-                      {post.published ? <span className="inline-flex rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-medium text-green-800">公開中</span> : <span className="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">下書き</span>}
-                    </td>
-                    <td className="px-4 py-3 text-gray-500">{new Date(post.createdAt).toLocaleDateString("ja-JP")}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-3">
-                        <Link href={`/admin/posts/${post.id}/edit`} className="text-blue-600 hover:underline">
-                          編集
-                        </Link>
-                        <DeletePostButton action={deletePost.bind(null, post.id)} postTitle={post.title} />
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
+            <tbody>
+              {posts.map((post) => (
+                <AdminPostRow key={post.id} post={post} />
+              ))}
             </tbody>
           </table>
         </div>

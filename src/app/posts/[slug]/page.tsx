@@ -6,6 +6,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { NewBadge } from "@/components/NewBadge";
 import { getPostBySlug, getCachedAdjacentPosts } from "@/utils/posts-cache";
 import { SITE_CONFIG } from "@/config/site";
+import { formatDate } from "@/utils/date";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -106,7 +107,7 @@ export default async function PostDetailPage({ params }: Props) {
         <header className="mb-8 space-y-4 border-b border-[#c5d1c8]/70 pb-6">
           <div className="flex flex-wrap items-center gap-3">
             <NewBadge createdAt={post.createdAt} />
-            <time className="font-nunito text-sm font-semibold text-[#697d71]">{new Date(post.createdAt).toLocaleDateString("ja-JP")}</time>
+            <time className="font-nunito text-sm font-semibold text-[#697d71]">{formatDate(post.createdAt)}</time>
             {post.category && (
               <Link href={`/posts?category=${encodeURIComponent(post.category)}`} className="neu-btn px-3.5 py-1 text-xs font-medium text-[#3b5245]">
                 {post.category}
