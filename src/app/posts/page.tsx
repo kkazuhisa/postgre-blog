@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import { PostCard } from "@/components/PostCard";
-import { PostFilter } from "@/components/PostFilter";
-import { Pagination } from "@/components/Pagination";
+import { PostsExplorer } from "@/components/PostsExplorer";
 import { getCachedFilteredPosts, getCachedPostsMeta } from "@/utils/posts-cache";
 
 type Props = {
@@ -43,19 +41,7 @@ export default async function PostsPage({ searchParams }: Props) {
         <span className="text-sm text-[#54695d]">全 {totalCount} 件</span>
       </div>
 
-      <PostFilter categories={categories} tags={tags} selectedCategory={category} selectedTag={tag} />
-
-      {posts.length === 0 ? (
-        <p className="neu-inset p-8 text-center text-[#54695d]">該当する記事がありません。</p>
-      ) : (
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {posts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
-      )}
-
-      <Pagination currentPage={currentPage} totalPages={totalPages} category={category} tag={tag} />
+      <PostsExplorer posts={posts} categories={categories} tags={tags} selectedCategory={category} selectedTag={tag} currentPage={currentPage} totalPages={totalPages} />
     </main>
   );
 }
