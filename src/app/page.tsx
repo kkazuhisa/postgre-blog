@@ -1,25 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { db } from "@/prisma/db";
-import { NewBadge } from "@/components/NewBadge";
 import { PostCard } from "@/components/PostCard";
+import { getCachedLatestPosts } from "@/utils/posts-cache";
+import { SITE_CONFIG } from "@/config/site";
 
 async function LatestPosts() {
-  const latestPosts = await db.post.findMany({
-    where: { published: true },
-    orderBy: { createdAt: "desc" },
-    take: 4,
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      excerpt: true,
-      coverImage: true,
-      category: true,
-      tags: true,
-      createdAt: true,
-    },
-  });
+  const latestPosts = await getCachedLatestPosts();
 
   if (latestPosts.length === 0) {
     return <p className="neu-inset p-8 text-center text-[#54695d]">まだ公開されている記事がありません。</p>;
@@ -39,8 +25,8 @@ export default function HomePage() {
     <main className="mx-auto max-w-6xl px-4 py-12">
       {/* ヒーローセクション */}
       <section className="neu-card mb-14 p-10 text-center">
-        <h1 className="text-3xl font-bold tracking-wide text-[#2c3a32]">PostgreSQL Blog</h1>
-        <p className="mt-3 text-[#54695d]">日々の学びや開発メモを発信しています。</p>
+        <h1 className="font-nunito text-3xl font-extrabold tracking-wide text-[#2c3a32]">{SITE_CONFIG.name}</h1>
+        <p className="mt-3 text-[#54695d]">{SITE_CONFIG.description}</p>
         <div className="mt-7 flex justify-center gap-4">
           <Link href="/posts" className="neu-btn-accent px-7 py-2.5 text-sm font-medium">
             すべての記事を見る

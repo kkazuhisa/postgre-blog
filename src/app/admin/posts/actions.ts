@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { sanitizeBlogHtml } from "@/utils/sanitize";
@@ -16,10 +16,8 @@ async function requireUser() {
   return user;
 }
 
-// 1. 記事の新規作成
-export async function createPost(formData: FormData) {
-  await requireUser();
-
+// フォームデータのパース＆サニタイズ共通ヘルパー
+function parsePostFormData(formData: FormData) {
   const title = formData.get("title") as string;
   const slug = formData.get("slug") as string;
   const excerpt = (formData.get("excerpt") as string) || null;
@@ -35,60 +33,51 @@ export async function createPost(formData: FormData) {
 
   const content = sanitizeBlogHtml(rawContent);
 
-  await db.post.create({
-    data: {
-      title,
-      slug,
-      excerpt,
-      coverImage,
-      category,
-      tags,
-      content,
-      published,
-    },
-  });
+  return {
+    title,
+    slug,
+    excerpt,
+    coverImage,
+    category,
+    tags,
+    content,
+    published,
+  };
+}
 
+// キャッシュ一括パージ用ヘルパー
+function revalidateBlogCache(slug?: string) {
+  revalidateTag("posts", "max");
+  revalidatePath("/");
   revalidatePath("/posts");
   revalidatePath("/admin");
+  if (slug) {
+    revalidatePath(`/posts/${slug}`);
+  }
+}
+
+// 1. 記事の新規作成
+export async function createPost(formData: FormData) {
+  await requireUser();
+  const data = parsePostFormData(formData);
+
+  await db.post.create({ data });
+
+  revalidateBlogCache(data.slug);
   redirect("/admin");
 }
 
 // 2. 記事の更新
 export async function updatePost(id: string, formData: FormData) {
   await requireUser();
-
-  const title = formData.get("title") as string;
-  const slug = formData.get("slug") as string;
-  const excerpt = (formData.get("excerpt") as string) || null;
-  const coverImage = (formData.get("coverImage") as string) || null;
-  const rawContent = formData.get("content") as string;
-  const published = formData.get("published") === "on";
-  const category = (formData.get("category") as string)?.trim() || null;
-  const rawTags = (formData.get("tags") as string) || "";
-  const tags = rawTags
-    .split(",")
-    .map((t) => t.trim())
-    .filter(Boolean);
-
-  const content = sanitizeBlogHtml(rawContent);
+  const data = parsePostFormData(formData);
 
   await db.post.update({
     where: { id },
-    data: {
-      title,
-      slug,
-      excerpt,
-      coverImage,
-      category,
-      tags,
-      content,
-      published,
-    },
+    data,
   });
 
-  revalidatePath("/posts");
-  revalidatePath(`/posts/${slug}`);
-  revalidatePath("/admin");
+  revalidateBlogCache(data.slug);
   redirect("/admin");
 }
 
@@ -96,10 +85,10 @@ export async function updatePost(id: string, formData: FormData) {
 export async function deletePost(id: string) {
   await requireUser();
 
-  await db.post.delete({
+  const deleted = await db.post.delete({
     where: { id },
+    select: { slug: true },
   });
 
-  revalidatePath("/posts");
-  revalidatePath("/admin");
+  revalidateBlogCache(deleted.slug);
 }

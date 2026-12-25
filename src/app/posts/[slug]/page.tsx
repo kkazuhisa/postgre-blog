@@ -1,25 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db } from "@/prisma/db";
-import { sanitizeBlogHtml } from "@/utils/sanitize";
 import { extractTocAndAddIds } from "@/utils/toc";
 import { Breadcrumb } from "@/components/Breadcrumb";
-import type { Metadata } from "next";
 import { NewBadge } from "@/components/NewBadge";
+import { getPostBySlug, getCachedAdjacentPosts } from "@/utils/posts-cache";
+import { SITE_CONFIG } from "@/config/site";
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const post = await db.post.findUnique({
-    where: { slug },
-    select: {
-      title: true,
-      excerpt: true,
-      coverImage: true,
-      published: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-  });
+  const post = await getPostBySlug(slug);
 
   if (!post || !post.published) {
     return { title: "記事が見つかりません" };
@@ -37,8 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       title: post.title,
       description,
-      publishedTime: post.createdAt.toISOString(),
-      modifiedTime: post.updatedAt.toISOString(),
+      publishedTime: new Date(post.createdAt).toISOString(),
+      modifiedTime: new Date(post.updatedAt).toISOString(),
       ...(post.coverImage ? { images: [{ url: post.coverImage }] } : {}),
     },
     twitter: {
@@ -50,40 +44,22 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-type Props = {
-  params: Promise<{ slug: string }>;
-};
-
 export default async function PostDetailPage({ params }: Props) {
   const { slug } = await params;
 
-  const post = await db.post.findUnique({
-    where: { slug },
-  });
-
+  const post = await getPostBySlug(slug);
   if (!post || !post.published) {
     notFound();
   }
 
-  // 前後の公開記事（作成日時順）を並列で取得
-  const [prevPost, nextPost] = await Promise.all([
-    db.post.findFirst({
-      where: { published: true, createdAt: { lt: post.createdAt } },
-      orderBy: { createdAt: "desc" },
-      select: { slug: true, title: true },
-    }),
-    db.post.findFirst({
-      where: { published: true, createdAt: { gt: post.createdAt } },
-      orderBy: { createdAt: "asc" },
-      select: { slug: true, title: true },
-    }),
-  ]);
+  const createdAtIso = new Date(post.createdAt).toISOString();
+  const updatedAtIso = new Date(post.updatedAt).toISOString();
 
-  const cleanHtml = sanitizeBlogHtml(post.content);
-  const { htmlWithIds, toc } = extractTocAndAddIds(cleanHtml);
+  const { prevPost, nextPost } = await getCachedAdjacentPosts(createdAtIso);
+  const { htmlWithIds, toc } = extractTocAndAddIds(post.content);
 
-  const siteUrl = process.env.SITE_URL || "https://postgre-blog.vercel.app/";
-  const postUrl = `${siteUrl}/posts/${post.slug}`;
+  const baseUrl = SITE_CONFIG.url.replace(/\/$/, "");
+  const postUrl = `${baseUrl}/posts/${post.slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -91,20 +67,20 @@ export default async function PostDetailPage({ params }: Props) {
     headline: post.title,
     description: post.excerpt || `${post.title} についての記事です。`,
     ...(post.coverImage ? { image: [post.coverImage] } : {}),
-    datePublished: post.createdAt.toISOString(),
-    dateModified: post.updatedAt.toISOString(),
+    datePublished: createdAtIso,
+    dateModified: updatedAtIso,
     mainEntityOfPage: {
       "@type": "WebPage",
       "@id": postUrl,
     },
     author: {
       "@type": "Person",
-      name: "PostgreSQL Blog",
-      url: `${siteUrl}/about`,
+      name: SITE_CONFIG.name,
+      url: `${baseUrl}/about`,
     },
     publisher: {
       "@type": "Organization",
-      name: "PostgreSQL Blog",
+      name: SITE_CONFIG.name,
     },
     ...(post.tags.length > 0 ? { keywords: post.tags.join(", ") } : {}),
   };
@@ -119,6 +95,7 @@ export default async function PostDetailPage({ params }: Props) {
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
+
       <div className="mb-6">
         <Link href="/posts" className="neu-btn inline-block px-4 py-1.5 text-xs font-medium text-[#3b5245]">
           ← 記事一覧へ戻る
@@ -167,7 +144,6 @@ export default async function PostDetailPage({ params }: Props) {
             </ul>
           </nav>
         )}
-        {/* 記事本文（淡い緑のトーンに合わせた prose カスタマイズ） */}
         <div
           className="prose max-w-none text-[#2c3a32]
             prose-headings:text-[#2c3a32]

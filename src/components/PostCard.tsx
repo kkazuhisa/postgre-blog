@@ -22,7 +22,11 @@ export function PostCard({ post, headingTag: Heading = "h2" }: Props) {
     <article className="neu-card overflow-hidden transition-transform duration-200 hover:-translate-y-1">
       <Link href={`/posts/${post.slug}`} className="block">
         <div className="relative">
-          {post.coverImage ? <img src={post.coverImage} alt={post.title} className="aspect-video w-full object-cover" /> : <div className="flex aspect-video w-full items-center justify-center bg-[#dce6df] font-nunito text-xs font-extrabold tracking-widest text-[#7a8f82]">NO IMG</div>}
+          {post.coverImage ? (
+            <img src={post.coverImage} alt={post.title} loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+          ) : (
+            <div className="flex aspect-video w-full items-center justify-center bg-[#dce6df] font-nunito text-xs font-extrabold tracking-widest text-[#7a8f82]">NO IMG</div>
+          )}
           <NewBadge createdAt={post.createdAt} className="absolute top-2.5 right-2.5" />
         </div>
 

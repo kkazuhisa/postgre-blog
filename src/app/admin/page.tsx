@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/prisma/db";
-import { deletePost } from "./posts/actions";
+import { DeletePostButton } from "@/components/admin/DeletePostButton";
+import { deletePost } from "@/app/admin/posts/actions";
 
 export default async function AdminDashboardPage() {
   const posts = await db.post.findMany({
@@ -56,11 +57,7 @@ export default async function AdminDashboardPage() {
                         <Link href={`/admin/posts/${post.id}/edit`} className="text-blue-600 hover:underline">
                           編集
                         </Link>
-                        <form action={deletePostWithId}>
-                          <button type="submit" className="text-red-600 hover:underline">
-                            削除
-                          </button>
-                        </form>
+                        <DeletePostButton action={deletePost.bind(null, post.id)} postTitle={post.title} />
                       </div>
                     </td>
                   </tr>
