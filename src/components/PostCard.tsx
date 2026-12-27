@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { NewBadge } from "@/components/NewBadge";
 import { formatDate } from "@/utils/date";
 
@@ -22,13 +23,13 @@ export function PostCard({ post, headingTag: Heading = "h2" }: Props) {
   return (
     <article className="neu-card overflow-hidden transition-transform duration-200 hover:-translate-y-1">
       <Link href={`/posts/${post.slug}`} className="block">
-        <div className="relative">
+        <div className="relative aspect-video w-full overflow-hidden">
           {post.coverImage ? (
-            <img src={post.coverImage} alt={post.title} loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+            <Image src={post.coverImage} alt={post.title} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover" />
           ) : (
-            <div className="flex aspect-video w-full items-center justify-center bg-[#dce6df] font-nunito text-xs font-extrabold tracking-widest text-[#7a8f82]">NO IMG</div>
+            <div className="flex h-full w-full items-center justify-center bg-[#dce6df] font-nunito text-xs font-extrabold tracking-widest text-[#7a8f82]">NO IMG</div>
           )}
-          <NewBadge createdAt={post.createdAt} className="absolute top-2.5 right-2.5" />
+          <NewBadge createdAt={post.createdAt} className="absolute top-2.5 right-2.5 z-10" />
         </div>
 
         <div className="p-4">

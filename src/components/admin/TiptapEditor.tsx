@@ -10,10 +10,10 @@ import Highlight from "@tiptap/extension-highlight";
 import Link from "@tiptap/extension-link";
 import Underline from "@tiptap/extension-underline";
 import { Table, TableRow, TableHeader, TableCell } from "@tiptap/extension-table";
-import { uploadBlogImage } from "@/utils/supabase/uploadImage";
 import TextAlign from "@tiptap/extension-text-align";
 import Youtube from "@tiptap/extension-youtube";
 import { EditorToolbar } from "./EditorToolbar";
+import { useImageUpload } from "@/hooks/useImageUpload";
 
 type Props = {
   initialContent?: string;
@@ -23,8 +23,8 @@ type Props = {
 export function TiptapEditor({ initialContent = "", name = "content" }: Props) {
   const [isHtmlMode, setIsHtmlMode] = useState(false);
   const [html, setHtml] = useState(initialContent);
-  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadImage, isUploading } = useImageUpload({ folder: "posts" });
 
   const editor = useEditor({
     extensions: [
@@ -66,15 +66,13 @@ export function TiptapEditor({ initialContent = "", name = "content" }: Props) {
     const file = e.target.files?.[0];
     if (!file || !editor) return;
 
-    try {
-      setIsUploading(true);
-      const url = await uploadBlogImage(file);
+    const url = await uploadImage(file);
+    if (url) {
       editor.chain().focus().setImage({ src: url }).run();
-    } catch (err) {
-      alert(err instanceof Error ? err.message : "アップロードに失敗しました");
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 

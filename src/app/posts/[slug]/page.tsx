@@ -7,10 +7,20 @@ import { NewBadge } from "@/components/NewBadge";
 import { getPostBySlug, getCachedAdjacentPosts } from "@/utils/posts-cache";
 import { SITE_CONFIG } from "@/config/site";
 import { formatDate } from "@/utils/date";
+import Image from "next/image";
+import { db } from "@/prisma/db";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateStaticParams() {
+  const posts = await db.post.findMany({
+    where: { published: true },
+    select: { slug: true },
+  });
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -127,7 +137,11 @@ export default async function PostDetailPage({ params }: Props) {
             </div>
           )}
 
-          {post.coverImage && <img src={post.coverImage} alt={post.title} className="mt-4 aspect-video w-full rounded-xl object-cover shadow-sm" />}
+          {post.coverImage && (
+            <div className="relative mt-4 aspect-video w-full overflow-hidden rounded-xl shadow-sm">
+              <Image src={post.coverImage} alt={post.title} fill priority sizes="(max-width: 896px) 100vw, 896px" className="object-cover" />
+            </div>
+          )}
         </header>
 
         {/* 目次（ニューモフィズム凹みボックス） */}

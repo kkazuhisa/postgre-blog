@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { createClient } from "@/utils/supabase/client";
+import { useImageUpload } from "@/hooks/useImageUpload";
 
 type Props = {
   defaultValue?: string | null;
@@ -9,34 +9,20 @@ type Props = {
 
 export function CoverImageField({ defaultValue }: Props) {
   const [imageUrl, setImageUrl] = useState(defaultValue ?? "");
-  const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { uploadImage, isUploading } = useImageUpload({ folder: "covers" });
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setIsUploading(true);
-    try {
-      const supabase = createClient();
-      const ext = file.name.split(".").pop() || "png";
-      const fileName = `covers/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;
+    const url = await uploadImage(file);
+    if (url) {
+      setImageUrl(url);
+    }
 
-      const { error: uploadError } = await supabase.storage.from("blog-images").upload(fileName, file, { upsert: false });
-
-      if (uploadError) {
-        alert(`アップロードに失敗しました: ${uploadError.message}`);
-        return;
-      }
-
-      const { data } = supabase.storage.from("blog-images").getPublicUrl(fileName);
-
-      setImageUrl(data.publicUrl);
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
